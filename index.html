@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Kasir Restoran & Billiard</title>
+<style>
+  body { font-family: Arial; background:#f4f4f4; margin:0; padding:0; }
+  .container { max-width:1050px; margin:auto; padding:20px; background:#fff; }
+  h1 { text-align:center; margin-bottom:12px; }
+
+  .category-title { font-size:22px; margin-top:30px; font-weight:bold; border-bottom:2px solid #ddd; padding-bottom:5px; }
+  .menu-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:15px; }
+  .card { background:white; border-radius:12px; padding:15px; box-shadow:0 0 10px rgba(0,0,0,.12); }
+  .card h3 { margin:10px 0 5px; }
+  .price { font-size:18px; color:#28a745; font-weight:bold; }
+  .qty-box { display:flex; justify-content:center; align-items:center; margin-top:10px; }
+  .qty-box button { background:#007bff; border:none; color:white; width:33px; height:33px; border-radius:6px; cursor:pointer; font-size:20px; }
+  .qty-box span { width:40px; text-align:center; font-size:18px; }
+
+  .section { margin-top:20px; padding:15px; border-radius:8px; background:#fafafa; }
+  input, select { width:100%; padding:13px; font-size:17px; margin-top:5px; }
+
+  .btn { display:block; width:100%; background:#e69113; color:white; padding:12px; font-size:18px; border:none; border-radius:6px; cursor:pointer; margin-top:25px; }
+  .checkout-btn { background:#28a745; color:white; font-size:20px; width:100%; padding:15px; border:none; border-radius:8px; cursor:pointer; margin-top:20px; }
+  #resetBtn{ background:#ff0000; color:white; padding:15px; font-size:18px; width:100%; border:none; border-radius:8px; cursor:pointer; margin-top:10px; }
+
+  /* Struk CSS */
+  #strukArea { display:none; font-family:monospace; background:white; padding:15px; border:1px solid #000; width:280px; }
+  #strukArea h3 { text-align:center; margin:0 0 10px 0; }
+  .struk-item { display:flex; justify-content:space-between; }
+
+  @media print {
+    body * { visibility:hidden; }
+    #strukArea, #strukArea * { visibility:visible; }
+    #strukArea { position:fixed; left:0; top:0; width:80mm; padding:10px; font-size:13px; background:white; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>💰 Kasir Restoran & Billiard</h1>
+
+  <!-- BILLIARD -->
+  <div class="category-title">🎱 BILLIARD</div>
+  <div class="menu-grid">
+    <div class="card"><h3>Sewa Meja (per jam)</h3><div class="price" data-price="20000">Rp 20.000</div><div class="qty-box"><button onclick="kurang(this)">-</button><span class="qty">0</span><button onclick="tambah(this)">+</button></div></div>
+    <div class="card"><h3>Sewa Stick</h3><div class="price" data-price="5000">Rp 5.000</div><div class="qty-box"><button onclick="kurang(this)">-</button><span class="qty">0</span><button onclick="tambah(this)">+</button></div></div>
+    <div class="card"><h3>Rokok</h3><div class="price" data-price="15000">Rp 15.000</div><div class="qty-box"><button onclick="kurang(this)">-</button><span class="qty">0</span><button onclick="tambah(this)">+</button></div></div>
+  </div>
+
+  <!-- MAKANAN -->
+  <div class="category-title">🍛 MAKANAN</div>
+  <div class="menu-grid">
+    <div class="card"><h3>Nasi Goreng</h3><div class="price" data-price="15000">Rp 15.000</div><div class="qty-box"><button onclick="kurang(this)">-</button><span class="qty">0</span><button onclick="tambah(this)">+</button></div></div>
+    <div class="card"><h3>Bakso</h3><div class="price" data-price="12000">Rp 12.000</div><div class="qty-box"><button onclick="kurang(this)">-</button><span class="qty">0</span><button onclick="tambah(this)">+</button></div></div>
+    <div class="card"><h3>Mie Ayam</h3><div class="price" data-price="10000">Rp 10.000</div><div class="qty-box"><button onclick="kurang(this)">-</button><span class="qty">0</span><button onclick="tambah(this)">+</button></div></div>
+  </div>
+
+  <!-- MINUMAN -->
+  <div class="category-title">🥤 MINUMAN</div>
+  <div class="menu-grid">
+    <div class="card"><h3>Es Teh</h3><div class="price" data-price="5000">Rp 5.000</div><div class="qty-box"><button onclick="kurang(this)">-</button><span class="qty">0</span><button onclick="tambah(this)">+</button></div></div>
+    <div class="card"><h3>Es Jeruk</h3><div class="price" data-price="6000">Rp 6.000</div><div class="qty-box"><button onclick="kurang(this)">-</button><span class="qty">0</span><button onclick="tambah(this)">+</button></div></div>
+    <div class="card"><h3>Kopi</h3><div class="price" data-price="8000">Rp 8.000</div><div class="qty-box"><button onclick="kurang(this)">-</button><span class="qty">0</span><button onclick="tambah(this)">+</button></div></div>
+  </div>
+
+  <button class="btn" onclick="hitungTotal()">Hitung Total</button>
+
+  <div class="section">
+    <h3>Daftar Pesanan:</h3>
+    <div id="listPesanan" style="margin-bottom:10px; line-height:20px;"></div>
+    <h3>Total Harga: <span id="total">Rp 0</span></h3>
+    <label>Bayar:</label>
+    <input type="text" id="bayar" placeholder="Masukkan uang bayar">
+    <h2>Kembalian: <span id="kembalian">Rp 0</span></h2>
+  </div>
+
+  <button class="checkout-btn" onclick="kirimDiscord()">Checkout → Discord</button>
+  <button class="checkout-btn" style="background:#007bff" onclick="printStruk()">🖨 Print Struk</button>
+  <button id="resetBtn" onclick="resetSemua()">🔄 Reset Pesanan</button>
+</div>
+
+<!-- STRUK -->
+<div id="strukArea">
+  <h3>STRUK PEMBAYARAN</h3>
+  Kasir: <span id="strukKasir"></span><br>
+  ---------------------------------------
+  <div id="strukItems" style="white-space:pre-line;"></div>
+  ---------------------------------------
+  <div class="struk-item"><span>Total</span><span id="strukTotal"></span></div>
+  <div class="struk-item"><span>Bayar</span><span id="strukBayar"></span></div>
+  <div class="struk-item"><span>Kembali</span><span id="strukKembali"></span></div>
+  ---------------------------------------
+  <center>Terima kasih 🙏</center>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+const WEBHOOK_URL = "https://discord.com/api/webhooks/1446306908565930090/QSJV-q49Qu0uSg3_zKFK3r9peQyGg8fu2IsyBidgfNq-Ogf_b99Gd0dppvP10l5TwHTb";
+
+let kasirNama = "";
+
+function tambah(el){ let q = el.parentElement.querySelector(".qty"); q.textContent = parseInt(q.textContent)+1; }
+function kurang(el){ let q = el.parentElement.querySelector(".qty"); if(parseInt(q.textContent)>0) q.textContent = parseInt(q.textContent)-1; }
+
+function hitungTotal(){
+  if(!kasirNama){
+    kasirNama = prompt("Masukkan nama kasir:");
+    if(!kasirNama) kasirNama = "Kasir";
+  }
+
+  let total = 0, pesananHTML = "";
+  document.querySelectorAll(".card").forEach(card=>{
+    let qty = parseInt(card.querySelector(".qty").textContent);
+    let price = parseInt(card.querySelector(".price").getAttribute("data-price"));
+    let nama = card.querySelector("h3").textContent;
+    if(qty > 0){
+      let subtotal = qty * price;
+      total += subtotal;
+      pesananHTML += `<div class="struk-item"><span>${nama} x${qty}</span><span>Rp ${subtotal.toLocaleString('id-ID')}</span></div>`;
+    }
+  });
+
+  document.getElementById("listPesanan").innerHTML = `<strong>Kasir: ${kasirNama}</strong><br>` + (pesananHTML || "(Belum ada pesanan)");
+  document.getElementById("total").textContent = "Rp " + total.toLocaleString('id-ID');
+  hitungKembalian();
+  return total;
+}
+
+// Format bayar
+const bayarInput = document.getElementById("bayar");
+bayarInput.addEventListener("input", function(){
+  let value = this.value.replace(/\D/g,"");
+  this.value = value.replace(/\B(?=(\d{3})+(?!\d))/g,".");
+  hitungKembalian();
+});
+
+function hitungKembalian(){
+  let total = parseInt(document.getElementById("total").textContent.replace(/\D/g,"")) || 0;
+  let bayar = parseInt(bayarInput.value.replace(/\D/g,"")) || 0;
+  let kembalian = bayar - total;
+  if(kembalian < 0) kembalian = 0;
+  document.getElementById("kembalian").textContent = "Rp " + kembalian.toLocaleString('id-ID');
+}
+
+function printStruk() {
+  hitungTotal();
+  let bayar = bayarInput.value;
+  document.getElementById("strukKasir").textContent = kasirNama;
+  document.getElementById("strukItems").innerHTML = document.getElementById("listPesanan").innerHTML.replace("<strong>Kasir: " + kasirNama + "</strong><br>","");
+  document.getElementById("strukTotal").textContent = document.getElementById("total").textContent;
+  document.getElementById("strukBayar").textContent = "Rp " + bayar;
+  document.getElementById("strukKembali").textContent = document.getElementById("kembalian").textContent;
+
+  const area = document.getElementById("strukArea");
+  area.style.display = "block";
+  setTimeout(()=>{ window.print(); setTimeout(()=>{area.style.display="none";},500); },200);
+}
+
+function resetSemua(){
+  document.querySelectorAll(".qty").forEach(q => q.textContent = 0);
+  document.getElementById("listPesanan").innerHTML = "";
+  document.getElementById("total").textContent = "Rp 0";
+  bayarInput.value = "";
+  document.getElementById("kembalian").textContent = "Rp 0";
+  kasirNama = "";
+  alert("Pesanan berhasil direset");
+}
+
+function kirimDiscord() {
+  hitungTotal();
+  const area = document.getElementById("strukArea");
+  area.style.display = "block";
+  html2canvas(area, { scale:2 }).then(canvas => {
+    canvas.toBlob(blob => {
+      const formData = new FormData();
+      formData.append("file", blob, "struk.png");
+      fetch(WEBHOOK_URL, { method:"POST", body:formData })
+      .then(() => { alert("Pesanan berhasil dikirim ke Discord!"); area.style.display="none"; })
+      .catch(() => { alert("Gagal mengirim ke Discord"); area.style.display="none"; });
+    });
+  });
+}
+</script>
+
+</body>
+</html>
